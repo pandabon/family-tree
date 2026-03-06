@@ -1,0 +1,8 @@
+src/
+webview/
+tsconfig*.json
+webpack.config.js
+.nvmrc
+node_modules/
+*.vsix
+.vscode/

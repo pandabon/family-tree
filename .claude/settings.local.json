@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(code --version)",
+      "Bash(npm show @types/vscode version)",
+      "Bash(npm show vscode-extension-tester version)",
+      "Bash(npm show d3 version)",
+      "Bash(npm show d3-hierarchy version)",
+      "Bash(npm show webpack version)",
+      "Bash(npm show ts-loader version)",
+      "Bash(npm show @types/d3 version)",
+      "Bash(npm show @types/node version)",
+      "Bash(npm show typescript version)",
+      "Bash(npm show webpack-cli version)",
+      "Bash(npm show copy-webpack-plugin version)",
+      "Bash(npm show @types/d3-hierarchy version)",
+      "Bash(npm show vsce version)",
+      "Bash(npm show @vscode/vsce version)",
+      "Bash(npm show source-map-loader version)",
+      "Bash(npm show css-loader version)",
+      "Bash(npm show style-loader version)",
+      "Bash(python3 -c \"import sys,json; data=json.load\\(sys.stdin\\); print\\(data[0][''text'']\\)\")",
+      "Bash(python3 -c \" import json with open\\(''/Users/u5er/.claude/projects/-Users-u5er-Documents-Projects-familytree/23043741-890c-4739-8c3e-802dba5bc94f/tool-results/toolu_0191idujMjQuiCZYi6uMPZuN.txt''\\) as f: data = json.load\\(f\\) print\\(data[0][''text''][:30000]\\) \")",
+      "Bash(nvm list)",
+      "Bash(source ~/.nvm/nvm.sh)",
+      "Bash(nvm install)",
+      "Bash(nvm use)",
+      "Bash(npm install)",
+      "Bash(npm run build)"
+    ]
+  }
+}
