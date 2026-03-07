@@ -53,6 +53,28 @@ Open any `.json` or `.jsonc` file, then either:
 }
 ```
 
+## CS164 — Diffing `chs` vs `chref`
+
+Add this to `.vscode/settings.json` in your ChocoPy project (requires `chocopy-ref.jar` and a built `target/assignment.jar`):
+
+```jsonc
+// .vscode/settings.json
+{
+  "jsonTree.commandPairs": [
+    {
+      "name": "chs vs chref",
+      "left":  "java -cp 'chocopy-ref.jar:target/assignment.jar' chocopy.ChocoPy --pass=r ${file} | tail -n +2",
+      "right": "java -cp 'chocopy-ref.jar:target/assignment.jar' chocopy.ChocoPy --pass=s ${file} | tail -n +2",
+      "fileGlob": "**/*.py"
+    }
+  ]
+}
+```
+
+Then right-click any `.py` test file in the Explorer → **JSON Tree: Diff Command Pair…** (or Cmd+Shift+P → same). Opens a colour-coded tree showing every difference between the reference AST and your implementation's AST.
+
+---
+
 ## Known Issues
 
 - **Export function is currently broken** — the ⬇ Export dropdown generates files but output may be incomplete or incorrectly rendered.
