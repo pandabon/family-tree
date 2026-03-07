@@ -8,6 +8,7 @@
 
 ## Features
 
+### Tree View
 - Interactive tree diagram rendered with D3.js inside a VS Code Webview
 - Click nodes to collapse / expand subtrees
 - Collapse All / Expand All
@@ -17,12 +18,40 @@
 - Export to PNG, JPG, or SVG with white, dark, or transparent backgrounds
 - Auto-syncs on file save; manual ↺ Sync button in the toolbar for on-demand refresh
 
+### JSON Diff
+- Diff any two JSON files side-by-side as a colour-coded tree (added / removed / changed nodes)
+- **Command pair diff** — run two shell commands, parse their JSON output, and diff the results; useful for comparing tool output across git revisions, environments, etc.
+- Configure command pairs via the `jsonTree.commandPairs` setting (supports `${file}` and `${workspaceFolder}` substitution, `pre` sourcing scripts, and a custom `shell`)
+
 ## Usage
+
+### Tree View
 
 Open any `.json` or `.jsonc` file, then either:
 
 - Click the **`⟨/⟩`** icon in the editor title bar, or
 - Right-click the file in the Explorer and choose **JSON Tree: Show Tree View**
+
+### JSON Diff
+
+- **File diff**: Run **JSON Tree: Diff JSON Files…** from the Command Palette or the editor title bar (⊞ icon). Pick a left (base) and right (changed) file from the quick-pick list.
+- **Command pair diff**: Run **JSON Tree: Diff Command Pair…** from the Command Palette or Explorer context menu. Requires at least one entry in `jsonTree.commandPairs`.
+
+#### Example `jsonTree.commandPairs` entry
+
+```jsonc
+// .vscode/settings.json
+{
+  "jsonTree.commandPairs": [
+    {
+      "name": "main vs branch",
+      "left":  "git show main:${file}",
+      "right": "cat ${file}",
+      "fileGlob": "**/*.json"
+    }
+  ]
+}
+```
 
 ## Known Issues
 
@@ -36,7 +65,7 @@ Open any `.json` or `.jsonc` file, then either:
 |---|---|
 | Extension host | TypeScript + VS Code API |
 | Renderer | D3.js v7 (tree-shaked) in a VS Code Webview |
-| Build | Webpack 5 (dual entry: extension + webview) |
+| Build | Webpack 5 (three entries: extension, tree webview, diff webview) |
 | Node | 22 (via nvm) |
 
 ## Development
