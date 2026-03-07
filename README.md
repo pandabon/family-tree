@@ -15,7 +15,7 @@
 - Smooth zoom & pan with keyboard-friendly reset
 - Dark, light, and auto (follows VS Code theme) colour modes
 - Export to PNG, JPG, or SVG with white, dark, or transparent backgrounds
-- Live updates as you edit the JSON file
+- Auto-syncs on file save; manual ↺ Sync button in the toolbar for on-demand refresh
 
 ## Usage
 
@@ -49,7 +49,7 @@ npm run watch    # incremental watch build
 
 # Package as .vsix for local install
 npm run package
-code --install-extension json-tree-view-0.1.0.vsix
+code --install-extension json-tree-view-0.2.0.vsix
 ```
 
 Press `F5` in VS Code to launch an Extension Development Host for debugging.

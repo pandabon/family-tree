@@ -2,15 +2,9 @@ import { hierarchy, tree, HierarchyNode, HierarchyPointNode, HierarchyPointLink 
 import { zoom, zoomIdentity, ZoomBehavior, ZoomTransform } from 'd3-zoom';
 import { select, Selection } from 'd3-selection';
 import { linkVertical, linkHorizontal } from 'd3-shape';
+import type { JsonHierarchyDatum } from '../src/types';
 
-// ── Types ────────────────────────────────────────────────────────────────────
-
-export interface JsonHierarchyDatum {
-  name: string;
-  type: 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
-  value?: string;
-  children?: JsonHierarchyDatum[];
-}
+export type { JsonHierarchyDatum } from '../src/types';
 
 type Direction   = 'vertical'     | 'horizontal';
 type ColorScheme = 'auto'         | 'light'  | 'dark';
@@ -36,6 +30,14 @@ const SLOT_H = 80;      // center-to-center vertical distance between levels
 const TRANSITION_MS = 220;
 const LARGE_TREE_THRESHOLD = 500; // skip transition above this many visible nodes
 
+// ── Sync callback (set by main.ts) ───────────────────────────────────────────
+
+let _syncCallback: (() => void) | null = null;
+
+export function setSyncCallback(fn: () => void): void {
+  _syncCallback = fn;
+}
+
 // ── Module state ─────────────────────────────────────────────────────────────
 
 let svgEl!: SVGSVGElement;
@@ -48,6 +50,18 @@ let rootNode: ExtNode | null = null;
 let direction: Direction = 'vertical';
 let colorScheme: ColorScheme = 'auto';
 let isFirstRender = true;
+
+// ── Extension hooks (used by diff-renderer) ───────────────────────────────────
+
+let _nodeClassHook: ((d: ExtNode) => string[]) | null = null;
+let _valueLabelHook: ((d: HierarchyPointNode<JsonHierarchyDatum>) => string) | null = null;
+
+export function setNodeClassHook(fn: ((d: ExtNode) => string[]) | null): void {
+  _nodeClassHook = fn;
+}
+export function setValueLabelHook(fn: ((d: HierarchyPointNode<JsonHierarchyDatum>) => string) | null): void {
+  _valueLabelHook = fn;
+}
 
 // ── Canvas text measurement (no DOM insertion needed) ─────────────────────────
 
@@ -164,6 +178,13 @@ function buildToolbar(): void {
 
   const sep4 = document.createElement('div'); sep4.className = 'sep';
 
+  // ── Sync ───────────────────────────────────────────────────────────────────
+  const btnSync = makeButton('↺', 'Sync', 'Re-sync from file', () => {
+    _syncCallback?.();
+  });
+
+  const sep5 = document.createElement('div'); sep5.className = 'sep';
+
   // ── Export ─────────────────────────────────────────────────────────────────
   const exportWrap = document.createElement('div');
   exportWrap.id = 'export-wrap';
@@ -240,6 +261,7 @@ function buildToolbar(): void {
     btnCollapseAll, btnExpandAll, sep2,
     btnZoomIn, btnZoomOut, btnReset, sep3,
     btnTheme, sep4,
+    btnSync, sep5,
     exportWrap,
   );
   document.body.appendChild(bar);
@@ -410,7 +432,7 @@ function update(source: ExtNode): void {
     .attr('y', 9)
     .attr('text-anchor', 'middle')
     .attr('dominant-baseline', 'middle')
-    .text((d) => truncate(d.data.value ?? '', 26));
+    .text((d) => _valueLabelHook ? _valueLabelHook(d) : truncate(d.data.value ?? '', 26));
 
   // Shrink-wrap rect to widest label
   nodeEnter.each(function () {
@@ -440,7 +462,7 @@ function update(source: ExtNode): void {
   merged.select<SVGTextElement>('.label-value, .label-count')
     .attr('y', 9)
     .attr('opacity', 1)
-    .text((d) => truncate(d.data.value ?? '', 26));
+    .text((d) => _valueLabelHook ? _valueLabelHook(d) : truncate(d.data.value ?? '', 26));
 
   // Exit
   nodeUpdate
@@ -514,10 +536,11 @@ function fitView(): void {
 function nodeClass(d: ExtNode): string {
   const parts = ['node', `type-${d.data.type}`];
   if (d._children) parts.push('collapsed');
+  if (_nodeClassHook) parts.push(..._nodeClassHook(d));
   return parts.join(' ');
 }
 
-function truncate(s: string, maxLen: number): string {
+export function truncate(s: string, maxLen: number): string {
   return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
 }
 

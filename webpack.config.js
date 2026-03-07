@@ -59,4 +59,29 @@ module.exports = [
     },
     devtool: 'source-map',
   },
+
+  // ── Diff webview (browser sandbox) ───────────────────────────────────────
+  {
+    name: 'diff-webview',
+    target: 'web',
+    entry: './webview/diff-main.ts',
+    output: {
+      path: path.resolve(__dirname, 'dist'),
+      filename: 'diff-webview.js',
+    },
+    resolve: {
+      extensions: ['.ts', '.js'],
+    },
+    module: {
+      rules: [
+        {
+          test: /\.ts$/,
+          loader: 'ts-loader',
+          options: { configFile: 'tsconfig.webview.json' },
+          exclude: /node_modules/,
+        },
+      ],
+    },
+    devtool: 'source-map',
+  },
 ];

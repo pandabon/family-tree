@@ -7,6 +7,6 @@
     "strict": true,
     "lib": ["ES2020", "DOM"]
   },
-  "include": ["webview/**/*"],
-  "exclude": ["node_modules", "dist", "src"]
+  "include": ["webview/**/*", "src/types.ts"],
+  "exclude": ["node_modules", "dist"]
 }

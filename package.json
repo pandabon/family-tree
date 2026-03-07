@@ -2,8 +2,12 @@
   "name": "json-tree-view",
   "displayName": "JSON Tree View",
   "description": "Visualize JSON as an interactive node-graph tree diagram",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "your-publisher-id",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pandabon/json-tree-view"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -22,12 +26,69 @@
         "command": "jsonTree.openView",
         "title": "JSON Tree: Show Tree View",
         "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "jsonTree.diffFiles",
+        "title": "JSON Tree: Diff JSON Files...",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "jsonTree.diffCommandPair",
+        "title": "JSON Tree: Diff Command Pair...",
+        "icon": "$(terminal)"
       }
     ],
+    "configuration": {
+      "title": "JSON Tree",
+      "properties": {
+        "jsonTree.commandPairs": {
+          "type": "array",
+          "markdownDescription": "Command pairs for JSON diff. Each entry runs two shell commands and diffs their JSON output. Use `${file}` in commands for the selected file path.",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": ["name", "left", "right"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Label shown in the command picker"
+              },
+              "left": {
+                "type": "string",
+                "markdownDescription": "Shell command for the **left** (base) side. Use `${file}` for the selected file path."
+              },
+              "right": {
+                "type": "string",
+                "markdownDescription": "Shell command for the **right** (changed) side. Use `${file}` for the selected file path."
+              },
+              "fileGlob": {
+                "type": "string",
+                "markdownDescription": "Glob pattern to filter files shown in the picker (e.g. `**/*.py`). Defaults to `**/*`.",
+                "default": "**/*"
+              },
+              "pre": {
+                "type": "string",
+                "markdownDescription": "Shell command prepended before each main command. Use `${workspaceFolder}` for the workspace root or `${file}` for the selected file (e.g. `. ${workspaceFolder}/env.sh`)."
+              },
+              "shell": {
+                "type": "string",
+                "markdownDescription": "Shell executable to use (e.g. `/bin/zsh`). Defaults to the system shell (`/bin/sh` on Unix)."
+              }
+            }
+          }
+        }
+      }
+    },
     "menus": {
       "editor/title": [
         {
           "command": "jsonTree.openView",
+          "when": "resourceLangId == json || resourceLangId == jsonc",
+          "group": "navigation"
+        },
+        {
+          "command": "jsonTree.diffFiles",
           "when": "resourceLangId == json || resourceLangId == jsonc",
           "group": "navigation"
         }
@@ -37,7 +98,21 @@
           "command": "jsonTree.openView",
           "when": "resourceExtname == .json",
           "group": "navigation"
+        },
+        {
+          "command": "jsonTree.diffFiles",
+          "when": "resourceExtname == .json",
+          "group": "navigation"
+        },
+        {
+          "command": "jsonTree.diffCommandPair",
+          "when": "!explorerResourceIsFolder",
+          "group": "navigation"
         }
+      ],
+      "commandPalette": [
+        { "command": "jsonTree.diffFiles" },
+        { "command": "jsonTree.diffCommandPair" }
       ]
     }
   },
@@ -52,6 +127,7 @@
     "@types/vscode": "^1.85.0",
     "@vscode/vsce": "^2.24.0",
     "d3": "^7.9.0",
+    "jsondiffpatch": "^0.7.3",
     "ts-loader": "^9.5.1",
     "typescript": "^5.3.3",
     "webpack": "^5.90.0",

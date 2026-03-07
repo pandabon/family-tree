@@ -1,4 +1,4 @@
-import { initRenderer, render, JsonHierarchyDatum } from './renderer';
+import { initRenderer, render, setSyncCallback, JsonHierarchyDatum } from './renderer';
 import { getStyles } from './styles';
 
 declare function acquireVsCodeApi(): {
@@ -15,6 +15,7 @@ document.head.appendChild(styleEl);
 // Boot the renderer as soon as the DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
   initRenderer();
+  setSyncCallback(() => vscode.postMessage({ type: 'sync' }));
   // Signal to the extension host that we're ready to receive data
   vscode.postMessage({ type: 'ready' });
 });

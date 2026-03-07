@@ -1,14 +1,8 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import { JsonHierarchyDatum } from './types';
 
-// ── Types shared with the webview ────────────────────────────────────────────
-
-export interface JsonHierarchyDatum {
-  name: string;
-  type: 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
-  value?: string; // display value for leaf / container count
-  children?: JsonHierarchyDatum[];
-}
+export { JsonHierarchyDatum } from './types';
 
 type JsonValue =
   | string
@@ -22,7 +16,6 @@ type JsonValue =
 
 const VIEW_TYPE = 'jsonTreeView';
 const MAX_ARRAY_ITEMS = 1000;
-const DEBOUNCE_MS = 300;
 
 // ── Panel ────────────────────────────────────────────────────────────────────
 
@@ -32,7 +25,6 @@ export class JsonTreePanel {
 
   private readonly _panel: vscode.WebviewPanel;
   private readonly _uri: vscode.Uri;
-  private _debounceTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly _disposables: vscode.Disposable[] = [];
 
   // ── Factory ────────────────────────────────────────────────────────────────
@@ -80,20 +72,20 @@ export class JsonTreePanel {
     // Set HTML immediately
     this._panel.webview.html = this._buildHtml(context);
 
-    // Wait for webview to signal ready, then send data
+    // Wait for webview to signal ready or manual sync, then send data
     this._disposables.push(
       this._panel.webview.onDidReceiveMessage((msg: { type: string }) => {
-        if (msg.type === 'ready') {
-          this._sendData();
+        if (msg.type === 'ready' || msg.type === 'sync') {
+          void this._sendData();
         }
       }),
     );
 
-    // Live-update on document change (debounced)
+    // Update on file save
     this._disposables.push(
-      vscode.workspace.onDidChangeTextDocument((e) => {
-        if (e.document.uri.toString() === this._uri.toString()) {
-          this._scheduleUpdate();
+      vscode.workspace.onDidSaveTextDocument((doc) => {
+        if (doc.uri.toString() === this._uri.toString()) {
+          void this._sendData();
         }
       }),
     );
@@ -107,11 +99,6 @@ export class JsonTreePanel {
   }
 
   // ── Data ───────────────────────────────────────────────────────────────────
-
-  private _scheduleUpdate(): void {
-    if (this._debounceTimer !== undefined) clearTimeout(this._debounceTimer);
-    this._debounceTimer = setTimeout(() => this._sendData(), DEBOUNCE_MS);
-  }
 
   private async _sendData(): Promise<void> {
     let text: string;
@@ -172,14 +159,13 @@ export class JsonTreePanel {
 
   private _dispose(): void {
     JsonTreePanel._panels.delete(this._uri.toString());
-    if (this._debounceTimer !== undefined) clearTimeout(this._debounceTimer);
     for (const d of this._disposables) d.dispose();
   }
 }
 
 // ── JSON → Hierarchy ─────────────────────────────────────────────────────────
 
-function buildHierarchy(
+export function buildHierarchy(
   value: JsonValue,
   name: string,
   depth = 0,
